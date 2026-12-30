@@ -1,0 +1,6 @@
+*.md linguist-documentation
+tests/fixtures/** linguist-detectable=false
+*.json linguist-detectable=false
+*.yml linguist-detectable=false
+*.yaml linguist-detectable=false
+*.toml linguist-detectable=false
