@@ -201,17 +201,18 @@ def run_sobol_and_morris_uq(
         u_curr = rng.uniform(0.05, 0.70, size=d)
         y_curr = eval_ti(u_curr)
         order = rng.permutation(d)
-        for j in order:
+        for raw_idx in order:
+            idx = int(raw_idx)
             u_next = u_curr.copy()
-            u_next[j] = min(0.98, u_curr[j] + delta)
-            step = u_next[j] - u_curr[j]
+            u_next[idx] = min(0.98, u_curr[idx] + delta)
+            step = u_next[idx] - u_curr[idx]
             y_next = eval_ti(u_next)
-            ee_list[int(j)].append((y_next - y_curr) / max(step, 1e-6))
+            ee_list[idx].append((y_next - y_curr) / max(step, 1e-6))
             u_curr = u_next
             y_curr = y_next
 
-    mu_star = tuple(float(np.mean(np.abs(ee_list[j]))) for j in range(d))
-    sigma = tuple(float(np.std(ee_list[j], ddof=1)) if len(ee_list[j]) > 1 else 0.0 for j in range(d))
+    mu_star = tuple(float(np.mean(np.abs(ee_list[k]))) for k in range(d))
+    sigma = tuple(float(np.std(ee_list[k], ddof=1)) if len(ee_list[k]) > 1 else 0.0 for k in range(d))
 
     # --- 2. Jansen-Saltelli Sobol Global Sensitivity ---
     n_base = max(n_samples, 8)
@@ -224,9 +225,9 @@ def run_sobol_and_morris_uq(
 
     s1_list: List[float] = []
     st_list: List[float] = []
-    for j in range(d):
+    for dim_idx in range(d):
         mat_ab_j = mat_a.copy()
-        mat_ab_j[:, j] = mat_b[:, j]
+        mat_ab_j[:, dim_idx] = mat_b[:, dim_idx]
         y_ab_j = np.array([eval_ti(mat_ab_j[i]) for i in range(n_base)], dtype=np.float64)
         # Saltelli-Jansen estimators
         s1_j = float(np.mean(y_b * (y_ab_j - y_a)) / var_y)
